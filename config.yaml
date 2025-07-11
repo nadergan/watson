@@ -1,0 +1,86 @@
+# Kubernetes Pod Health Analyzer Configuration
+
+# OpenAI Configuration
+openai:
+  api_key: "your-openai-api-key-here"  # Can be overridden by OPENAI_API_KEY env var
+  model: "gpt-4"  # Can be overridden by OPENAI_MODEL env var
+
+# Kubernetes Configuration
+kubernetes:
+  # Regex patterns for namespace matching (empty means all accessible namespaces)
+  # Can be overridden by K8S_NAMESPACE_REGEX env var (comma-separated)
+  namespace_regex:
+    - "idf-8.*"  # Exact matches for default and monitoring
+ 
+  
+  # Label selector to filter pods (optional)
+  # Can be overridden by K8S_LABEL_SELECTOR env var
+  label_selector: ""
+  
+  # Field selector to filter pods (optional)
+  # Can be overridden by K8S_FIELD_SELECTOR env var
+  field_selector: ""
+
+# Analysis Configuration
+analysis:
+  # Number of log lines to retrieve for analysis
+  # Can be overridden by LOG_LINES env var
+  log_lines: 30
+  
+  # Interval for continuous analysis (when using continuous mode)
+  # Can be overridden by ANALYSIS_INTERVAL env var
+  interval: "15m"
+  
+  # Output format: json, yaml, or summary
+  # Can be overridden by OUTPUT_FORMAT env var
+  output_format: "yaml"
+
+# Example configurations for different use cases:
+
+# Monitor only specific namespaces (exact matches):
+# kubernetes:
+#   namespace_regex: ["^(default|production|monitoring)$"]
+
+# Monitor all production and staging environments:
+# kubernetes:
+#   namespace_regex: ["prod-.*", "staging-.*"]
+
+# Monitor system namespaces:
+# kubernetes:
+#   namespace_regex: [".*-system$", "^kube-.*"]
+
+# Monitor only running pods in production:
+# kubernetes:
+#   namespace_regex: ["prod-.*"]
+#   field_selector: "status.phase=Running"
+
+# Monitor specific applications across all environments:
+# kubernetes:
+#   namespace_regex: [".*"]  # All namespaces
+#   label_selector: "app=my-critical-app"
+
+# Monitor all pods in all namespaces (leave array empty):
+# kubernetes:
+#   namespace_regex: []
+
+# Environment-specific examples:
+# For microservices with environment prefixes:
+# kubernetes:
+#   namespace_regex: ["microservice-prod-.*", "microservice-staging-.*"]
+
+# For tenant-based multi-tenancy:
+# kubernetes:
+#   namespace_regex: ["tenant-.*-prod", "tenant-.*-staging"]
+
+# For mixed naming conventions:
+# kubernetes:
+#   namespace_regex: 
+#     - "^(default|monitoring|logging)$"  # Exact system namespaces
+#     - "app-.*-prod"                     # Production applications
+#     - "service-.*-staging"              # Staging services
+
+# High-frequency monitoring with more logs:
+# analysis:
+#   log_lines: 200
+#   interval: "1m"
+#   output_format: "summary"
